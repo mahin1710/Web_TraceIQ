@@ -1,37 +1,44 @@
 # TraceIQ — Project Status
 
-**Current Phase**: Phase 0 — Architecture & Technical Planning (Completed)
+**Current Phase**: Phase 1 — Foundation, Infrastructure & Backend/Frontend Core (Completed)
 **Last Updated**: 2026-12-27
 
 ---
 
 ## Completed Work
 
-- Inspected workspace (`c:\Users\mahed\Desktop\TraceIQ`) and verified available runtimes (Python `3.12.10`, Node.js `v24.22.1`).
-- Designed complete **Modular Monolith** architecture covering all 17 core TraceIQ modules.
-- Defined repository folder structure for `frontend/`, `backend/`, `sdk/`, `agent/`, `infra/`, `tests/`, and `docs/`.
-- Designed PostgreSQL database schema with UUID PKs, organization-level tenant isolation, and Mermaid ERD.
-- Defined REST API (`/api/v1/*`) and WebSocket (`/ws/v1/*`) conventions, pagination, error envelope, and endpoint contracts.
-- Defined security architecture: JWT + rotated refresh tokens, hashed API keys, RBAC matrix, payload size limits, Redis rate limiting, and recursive PII/secret redaction.
-- Created sequential implementation roadmap distinguishing MVP functionality from future scalability enhancements.
+- **Backend Foundation (`backend/`)**:
+  - Created FastAPI application (`app/main.py`) with `/api/v1` router versioning.
+  - Implemented Pydantic v2 settings (`app/core/config.py`) reading `.env` / environment variables.
+  - Configured CORS middleware, request-ID middleware, and structured JSON logging (`app/core/logging.py`).
+  - Implemented centralized exception handling (`app/core/exceptions.py`) with standardized error envelope.
+  - Configured SQLAlchemy 2.0 connection (`app/core/database.py`), Redis client (`app/core/redis_client.py`), and Celery app (`app/workers/celery_app.py`).
+  - Implemented real health checks at `GET /health` and `GET /api/v1/health` (verifying PostgreSQL `SELECT 1` and Redis `PING` without faking status).
+- **Frontend Foundation (`frontend/`)**:
+  - Scaffolded React + TypeScript + Vite + Tailwind CSS + shadcn/ui (`button`, `card`, `badge`, `utils`).
+  - Configured React Router, TanStack Query, Axios HTTP client (`src/api/client.ts`), and Lucide icons.
+  - Built dark navy sidebar + light default dashboard shell (`src/components/layout/AppShell.tsx`) with dark mode toggle and live `/api/v1/health` overview (`src/pages/OverviewPage.tsx`).
+- **Infrastructure & Docs**:
+  - Created `.gitignore`, `.env.example`, `docker-compose.yml` (PostgreSQL, Redis, backend, Celery worker, frontend with healthchecks), `infra/Dockerfile.*`, and `README.md`.
 
-## Files Created
+## Files Created / Modified
 
-- `docs/ARCHITECTURE.md`
-- `docs/DATABASE_DESIGN.md`
-- `docs/API_DESIGN.md`
-- `docs/SECURITY.md`
-- `docs/DEVELOPMENT_ROADMAP.md`
-- `PROJECT_STATUS.md`
+- `.gitignore`, `.env.example`, `docker-compose.yml`, `README.md`, `PROJECT_STATUS.md`
+- `infra/Dockerfile.backend`, `infra/Dockerfile.worker`, `infra/Dockerfile.frontend`
+- `backend/requirements.txt`, `backend/pyproject.toml`, `backend/app/main.py`, `backend/app/core/{config,logging,exceptions,database,redis_client}.py`, `backend/app/api/v1/{router,health}.py`, `backend/app/workers/celery_app.py`
+- `tests/backend/test_health.py`
+- `frontend/package.json`, `frontend/tsconfig.json`, `frontend/vite.config.ts`, `frontend/tailwind.config.ts`, `frontend/postcss.config.js`, `frontend/components.json`, `frontend/index.html`, `frontend/src/{main,App,index.css,vite-env.d.ts}`, `frontend/src/lib/utils.ts`, `frontend/src/api/{client,health}.ts`, `frontend/src/components/ui/{button,card,badge}.tsx`, `frontend/src/components/layout/AppShell.tsx`, `frontend/src/pages/OverviewPage.tsx`
 
-## Tests Executed
+## Tests & Verification Executed
 
-- None yet (Phase 0 is documentation and architecture planning only; no application code written yet).
+- **Backend Pytest** (`tests/backend/test_health.py`): `3 passed` (healthy 200, degraded 503 when dependency down, centralized exception envelope).
+- **Frontend Build** (`tsc -b && vite build`): Passed with 0 TypeScript errors (`dist/` generated).
+- **Live Server Startup**: Verified `uvicorn app.main:app` starts and responds to `/api/v1/health` (returning `503 degraded` when local PostgreSQL/Redis are not running).
 
-## Known Limitations / Environment Notes
+## Known Limitations
 
-- `docker` CLI is not currently available in the local `PATH`. `infra/docker-compose.yml` and Dockerfiles will be authored in Phase 1, and local Python (`3.12.10`) / Node (`v24.22.1`) runtimes can be used for local development and testing alongside containerized setups.
+- `docker` CLI is not installed in the local `PATH`, so `docker compose up` could not be executed locally; PostgreSQL and Redis are not running locally, so `/api/v1/health` honestly reports `degraded` (`503`) until Postgres & Redis are started.
 
 ## Next Recommended Phase
 
-- **Phase 1**: Foundation, Infrastructure & Backend Core (FastAPI app skeleton, Alembic setup, core config/logging, `infra/` Dockerfiles & Compose, and initial database models/migrations).
+- **Phase 2**: Authentication, Organizations, Projects, Environments & API Keys (SQLAlchemy models + Alembic migrations, JWT + refresh token auth, RBAC tenant isolation, and Frontend Auth/Org/Project/API Key management UI).
