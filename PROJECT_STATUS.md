@@ -1,44 +1,49 @@
 # TraceIQ — Project Status
 
-**Current Phase**: Phase 1 — Foundation, Infrastructure & Backend/Frontend Core (Completed)
-**Last Updated**: 2026-12-27
+**Current Phase**: Phase 2 (Part A) — Complete Authentication System (Completed)
+**Last Updated**: 2026-12-28
 
 ---
 
 ## Completed Work
 
-- **Backend Foundation (`backend/`)**:
-  - Created FastAPI application (`app/main.py`) with `/api/v1` router versioning.
-  - Implemented Pydantic v2 settings (`app/core/config.py`) reading `.env` / environment variables.
-  - Configured CORS middleware, request-ID middleware, and structured JSON logging (`app/core/logging.py`).
-  - Implemented centralized exception handling (`app/core/exceptions.py`) with standardized error envelope.
-  - Configured SQLAlchemy 2.0 connection (`app/core/database.py`), Redis client (`app/core/redis_client.py`), and Celery app (`app/workers/celery_app.py`).
-  - Implemented real health checks at `GET /health` and `GET /api/v1/health` (verifying PostgreSQL `SELECT 1` and Redis `PING` without faking status).
-- **Frontend Foundation (`frontend/`)**:
-  - Scaffolded React + TypeScript + Vite + Tailwind CSS + shadcn/ui (`button`, `card`, `badge`, `utils`).
-  - Configured React Router, TanStack Query, Axios HTTP client (`src/api/client.ts`), and Lucide icons.
-  - Built dark navy sidebar + light default dashboard shell (`src/components/layout/AppShell.tsx`) with dark mode toggle and live `/api/v1/health` overview (`src/pages/OverviewPage.tsx`).
-- **Infrastructure & Docs**:
-  - Created `.gitignore`, `.env.example`, `docker-compose.yml` (PostgreSQL, Redis, backend, Celery worker, frontend with healthchecks), `infra/Dockerfile.*`, and `README.md`.
+- **Database & Migrations (`backend/alembic/`)**:
+  - Configured Alembic (`alembic.ini`, `alembic/env.py`, `alembic/versions/0001_create_auth_tables.py`).
+  - Created SQLAlchemy 2.0 auth models (`User`, `RefreshToken`, `EmailVerificationToken`, `PasswordResetToken`) with UUID primary keys.
+- **Backend Authentication (`backend/app/modules/auth/` & `backend/app/core/`)**:
+  - Argon2id password hashing (`argon2-cffi`) and JWT access tokens (`PyJWT`) in `core/security.py`.
+  - Sliding-window rate limiter (`core/rate_limit.py`, Redis-backed with in-memory fallback) and 5-attempt brute-force account lockout (`15 min`).
+  - Email delivery abstraction (`core/email.py`) for verification and password reset flows without exposing tokens in API responses.
+  - Refresh token rotation with reuse detection (revokes entire token family on replay).
+  - Endpoints under `/api/v1/auth/*`: `register`, `login`, `refresh`, `logout`, `logout-all`, `me` (GET/PATCH), `change-password`, `verify-email/request`, `verify-email/confirm`, `forgot-password`, `reset-password`, `sessions` (list/revoke).
+- **Frontend Authentication (`frontend/src/`)**:
+  - Axios request/response interceptors (`api/client.ts`) with automatic access-token attachment and queued refresh-token rotation on `401`.
+  - `AuthContext` (`context/AuthContext.tsx`) and route guards (`ProtectedRoute`, `PublicOnlyRoute`).
+  - Built pages: `LoginPage`, `RegisterPage`, `ForgotPasswordPage`, `ResetPasswordPage`, `VerifyEmailPage`, and `ProfilePage` (profile edit, email verification status/resend, password change, active sessions list & revoke).
+  - Updated `AppShell` with user info, unverified email badge, and functional sign-out.
 
 ## Files Created / Modified
 
-- `.gitignore`, `.env.example`, `docker-compose.yml`, `README.md`, `PROJECT_STATUS.md`
-- `infra/Dockerfile.backend`, `infra/Dockerfile.worker`, `infra/Dockerfile.frontend`
-- `backend/requirements.txt`, `backend/pyproject.toml`, `backend/app/main.py`, `backend/app/core/{config,logging,exceptions,database,redis_client}.py`, `backend/app/api/v1/{router,health}.py`, `backend/app/workers/celery_app.py`
-- `tests/backend/test_health.py`
-- `frontend/package.json`, `frontend/tsconfig.json`, `frontend/vite.config.ts`, `frontend/tailwind.config.ts`, `frontend/postcss.config.js`, `frontend/components.json`, `frontend/index.html`, `frontend/src/{main,App,index.css,vite-env.d.ts}`, `frontend/src/lib/utils.ts`, `frontend/src/api/{client,health}.ts`, `frontend/src/components/ui/{button,card,badge}.tsx`, `frontend/src/components/layout/AppShell.tsx`, `frontend/src/pages/OverviewPage.tsx`
+- `backend/requirements.txt`, `backend/alembic.ini`, `backend/alembic/env.py`, `backend/alembic/script.py.mako`, `backend/alembic/versions/0001_create_auth_tables.py`
+- `backend/app/core/{security,rate_limit,email}.py`
+- `backend/app/modules/auth/{models,schemas,service,dependencies,router}.py`
+- `backend/app/api/v1/router.py`
+- `tests/backend/test_auth.py`
+- `frontend/src/lib/authStorage.ts`, `frontend/src/api/{client,auth}.ts`, `frontend/src/context/AuthContext.tsx`
+- `frontend/src/components/ui/{input,label}.tsx`, `frontend/src/components/auth/{AuthLayout,ProtectedRoute}.tsx`, `frontend/src/components/layout/AppShell.tsx`
+- `frontend/src/pages/auth/{LoginPage,RegisterPage,ForgotPasswordPage,ResetPasswordPage,VerifyEmailPage}.tsx`, `frontend/src/pages/ProfilePage.tsx`
+- `frontend/src/App.tsx`, `frontend/src/main.tsx`, `PROJECT_STATUS.md`
 
 ## Tests & Verification Executed
 
-- **Backend Pytest** (`tests/backend/test_health.py`): `3 passed` (healthy 200, degraded 503 when dependency down, centralized exception envelope).
-- **Frontend Build** (`tsc -b && vite build`): Passed with 0 TypeScript errors (`dist/` generated).
-- **Live Server Startup**: Verified `uvicorn app.main:app` starts and responds to `/api/v1/health` (returning `503 degraded` when local PostgreSQL/Redis are not running).
+- **Backend Pytest** (`tests/backend/test_auth.py` & `test_health.py`): `8 passed` (registration + Argon2 hash verification, login, refresh token rotation & reuse detection, brute-force lockout `429`, email verification & password reset + session revocation, profile update & session management, health & exception envelope).
+- **Frontend Build** (`tsc -b && vite build`): Passed with 0 TypeScript errors (`dist/` built in 43.89s).
 
 ## Known Limitations
 
-- `docker` CLI is not installed in the local `PATH`, so `docker compose up` could not be executed locally; PostgreSQL and Redis are not running locally, so `/api/v1/health` honestly reports `degraded` (`503`) until Postgres & Redis are started.
+- `EmailService` currently queues verification and password-reset emails in an in-memory outbox + structured logs; SMTP transport will be wired when configuring production email credentials.
+- Backend tests ran against an isolated SQLite in-memory database because PostgreSQL/Redis are not running locally; Alembic migration `0001_create_auth_tables.py` is ready to run against PostgreSQL.
 
 ## Next Recommended Phase
 
-- **Phase 2**: Authentication, Organizations, Projects, Environments & API Keys (SQLAlchemy models + Alembic migrations, JWT + refresh token auth, RBAC tenant isolation, and Frontend Auth/Org/Project/API Key management UI).
+- **Phase 2 (Part B)**: Organizations, Team Invitations, RBAC Tenant Isolation, Projects, Environments, and Hashed API Key Management.
