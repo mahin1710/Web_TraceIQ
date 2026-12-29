@@ -30,5 +30,13 @@ class EmailService:
         self.outbox.append(OutboxMessage(to_email=to_email, subject=subject, body=body, token=token))
         logger.info("Password reset email queued for %s", to_email)
 
+    def send_organization_invitation_email(
+        self, to_email: str, org_name: str, role: str, token: str
+    ) -> None:
+        subject = f"You're invited to join {org_name} on TraceIQ"
+        body = f"Accept your {role} invitation to {org_name} using token: {token}"
+        self.outbox.append(OutboxMessage(to_email=to_email, subject=subject, body=body, token=token))
+        logger.info("Organization invitation email queued for %s (%s)", to_email, org_name)
+
 
 email_service = EmailService()

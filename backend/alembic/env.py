@@ -11,6 +11,12 @@ from app.modules.auth.models import (  # noqa: F401
     RefreshToken,
     User,
 )
+from app.modules.organizations.models import (  # noqa: F401
+    Organization,
+    OrganizationInvitation,
+    OrganizationMember,
+    TeamActivity,
+)
 
 config = context.config
 if config.config_file_name is not None:

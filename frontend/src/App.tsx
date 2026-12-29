@@ -8,6 +8,11 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage";
+import { InvitationsPage } from "@/pages/org/InvitationsPage";
+import { OrgOverviewPage } from "@/pages/org/OrgOverviewPage";
+import { OrgSettingsPage } from "@/pages/org/OrgSettingsPage";
+import { RoleManagementPage } from "@/pages/org/RoleManagementPage";
+import { TeamMembersPage } from "@/pages/org/TeamMembersPage";
 import { OverviewPage } from "@/pages/OverviewPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 
@@ -45,6 +50,11 @@ export function App() {
           <Route path="/servers" element={<ModulePlaceholder title="Server Health Monitoring" />} />
           <Route path="/logs" element={<ModulePlaceholder title="Centralized Logs" />} />
           <Route path="/alerts" element={<ModulePlaceholder title="Alert & Incident Management" />} />
+          <Route path="/org/overview" element={<OrgOverviewPage />} />
+          <Route path="/org/members" element={<TeamMembersPage />} />
+          <Route path="/org/invitations" element={<InvitationsPage />} />
+          <Route path="/org/roles" element={<RoleManagementPage />} />
+          <Route path="/org/settings" element={<OrgSettingsPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
