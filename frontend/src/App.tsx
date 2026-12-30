@@ -13,6 +13,8 @@ import { OrgOverviewPage } from "@/pages/org/OrgOverviewPage";
 import { OrgSettingsPage } from "@/pages/org/OrgSettingsPage";
 import { RoleManagementPage } from "@/pages/org/RoleManagementPage";
 import { TeamMembersPage } from "@/pages/org/TeamMembersPage";
+import { ProjectDetailPage } from "@/pages/projects/ProjectDetailPage";
+import { ProjectsPage } from "@/pages/projects/ProjectsPage";
 import { OverviewPage } from "@/pages/OverviewPage";
 import { ProfilePage } from "@/pages/ProfilePage";
 
@@ -44,6 +46,8 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/" element={<OverviewPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
           <Route path="/errors" element={<ModulePlaceholder title="Application Error Tracking" />} />
           <Route path="/performance" element={<ModulePlaceholder title="API Performance Monitoring" />} />
           <Route path="/traces" element={<ModulePlaceholder title="Distributed Tracing" />} />
