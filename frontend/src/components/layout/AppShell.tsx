@@ -6,6 +6,7 @@ import {
   Bell,
   Building2,
   FileText,
+  FolderKanban,
   Gauge,
   LayoutDashboard,
   LogOut,
@@ -28,6 +29,7 @@ import { cn } from "@/lib/utils";
 
 const telemetryItems = [
   { to: "/", label: "Overview", icon: LayoutDashboard },
+  { to: "/projects", label: "Projects", icon: FolderKanban },
   { to: "/errors", label: "Errors", icon: AlertTriangle },
   { to: "/performance", label: "Performance", icon: Gauge },
   { to: "/traces", label: "Traces", icon: Workflow },
