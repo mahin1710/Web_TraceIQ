@@ -17,6 +17,11 @@ from app.modules.organizations.models import (  # noqa: F401
     OrganizationMember,
     TeamActivity,
 )
+from app.modules.projects.models import (  # noqa: F401
+    APIKey,
+    Environment,
+    Project,
+)
 
 config = context.config
 if config.config_file_name is not None:
