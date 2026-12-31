@@ -10,8 +10,8 @@ def get_redis_client() -> redis.Redis:
     settings = get_settings()
     return redis.Redis.from_url(
         settings.REDIS_URL,
-        socket_connect_timeout=1.5,
-        socket_timeout=1.5,
+        socket_connect_timeout=0.3,
+        socket_timeout=0.5,
         decode_responses=True,
     )
 
