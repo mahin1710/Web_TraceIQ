@@ -11,6 +11,7 @@ from app.modules.auth.models import (  # noqa: F401
     RefreshToken,
     User,
 )
+from app.modules.errors.models import ErrorEvent, ErrorGroup  # noqa: F401
 from app.modules.organizations.models import (  # noqa: F401
     Organization,
     OrganizationInvitation,
