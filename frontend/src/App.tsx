@@ -8,6 +8,8 @@ import { LoginPage } from "@/pages/auth/LoginPage";
 import { RegisterPage } from "@/pages/auth/RegisterPage";
 import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { VerifyEmailPage } from "@/pages/auth/VerifyEmailPage";
+import { ErrorDetailPage } from "@/pages/errors/ErrorDetailPage";
+import { ErrorsPage } from "@/pages/errors/ErrorsPage";
 import { InvitationsPage } from "@/pages/org/InvitationsPage";
 import { OrgOverviewPage } from "@/pages/org/OrgOverviewPage";
 import { OrgSettingsPage } from "@/pages/org/OrgSettingsPage";
@@ -48,7 +50,8 @@ export function App() {
           <Route path="/" element={<OverviewPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailPage />} />
-          <Route path="/errors" element={<ModulePlaceholder title="Application Error Tracking" />} />
+          <Route path="/errors" element={<ErrorsPage />} />
+          <Route path="/projects/:projectId/errors/:groupId" element={<ErrorDetailPage />} />
           <Route path="/performance" element={<ModulePlaceholder title="API Performance Monitoring" />} />
           <Route path="/traces" element={<ModulePlaceholder title="Distributed Tracing" />} />
           <Route path="/servers" element={<ModulePlaceholder title="Server Health Monitoring" />} />
